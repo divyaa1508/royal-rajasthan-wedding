@@ -27,7 +27,13 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-export default function Journey({ chapters, ready }) {
+/* Auto-play: har scene kitne second padhne ke liye ruke (dheemi drift) */
+const READ_SECONDS = { hero: 3, names: 5.5, family: 6, tahuko: 12, pet: 6, countdown: 5 };
+const READ_DEFAULT = 5; // baaki scenes (functions)
+const TRAVEL_SECONDS = 2.8; // ek scene se agle tak camera ka safar
+const RESUME_AFTER = 4000; // user ne chhua to itne ms baad auto-play phir chale
+
+export default function Journey({ chapters, ready, autoplay = false, onAutoEnd }) {
   const layers = useRef([]);
   const copies = useRef([]);
   const stageRef = useRef(null);
@@ -131,11 +137,17 @@ export default function Journey({ chapters, ready }) {
       }
     };
 
+    let lastY = window.scrollY;
     const onScroll = () => {
-      // scroll ke dauraan scene ki chhoti animations rok do: GPU free rahe
-      if (stage && !stage.classList.contains('is-moving')) stage.classList.add('is-moving');
-      clearTimeout(stopTimer);
-      stopTimer = setTimeout(() => stage && stage.classList.remove('is-moving'), 220);
+      // tez scroll (camera zoom) ke dauraan scene ki chhoti animations rok do: GPU free rahe.
+      // auto-play ki dheemi drift me animations chalti rehti hain.
+      const dy = Math.abs(window.scrollY - lastY);
+      lastY = window.scrollY;
+      if (dy > 5 && stage) {
+        if (!stage.classList.contains('is-moving')) stage.classList.add('is-moving');
+        clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => stage.classList.remove('is-moving'), 220);
+      }
       if (!raf) raf = requestAnimationFrame(frame);
     };
 
@@ -147,6 +159,80 @@ export default function Journey({ chapters, ready }) {
       clearTimeout(stopTimer);
     };
   }, [seg, N]);
+
+  /* ================= AUTO-PLAY =================
+     Reference jaisa: har scene par text padhne ke liye dheemi drift,
+     phir tez camera zoom se agla scene. User scroll/touch kare to ruk jata hai,
+     thodi der baad phir chalta hai. Aakhri scene par khatam. */
+  const onAutoEndRef = useRef(onAutoEnd);
+  onAutoEndRef.current = onAutoEnd;
+  const startedOnce = useRef(false);
+
+  useEffect(() => {
+    if (!ready || !autoplay) return undefined;
+    const now0 = performance.now();
+    let holdUntil = now0 + (startedOnce.current ? 400 : 2500);
+    startedOnce.current = true;
+    let last = now0;
+    let y = window.scrollY;
+    let raf = 0;
+    const maxY = () => document.documentElement.scrollHeight - window.innerHeight;
+    const readTime = (i) => READ_SECONDS[chapters[i].key] || READ_DEFAULT;
+    const hold = () => {
+      holdUntil = performance.now() + RESUME_AFTER;
+    };
+    const keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
+    const onKey = (e) => keys.has(e.key) && hold();
+
+    const step = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (now < holdUntil) {
+        y = window.scrollY;
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      if (Math.abs(window.scrollY - y) > 3) y = window.scrollY; // kisi aur ne scroll kiya
+      const p = y / seg;
+      const i = Math.min(N - 1, Math.floor(p));
+      const t = p - i;
+      if ((i === N - 1 && t >= 0.32) || y >= maxY() - 1) {
+        onAutoEndRef.current?.();
+        return;
+      }
+      // padhne wali speed: t 0.1 → 0.45 tak readTime second me
+      const vRead = (0.35 * seg) / readTime(i);
+      let v = vRead;
+      let u = -1;
+      if (t >= 0.45) u = (t - 0.45) / 0.65;
+      else if (t < 0.1 && i > 0) u = (t + 0.55) / 0.65;
+      if (u >= 0 && i < N - 1) {
+        // camera safar: dheere shuru, beech me tez, dheere ruke (sine curve)
+        const vRead2 = Math.min(vRead, (0.35 * seg) / readTime(Math.min(N - 1, i + 1)));
+        const D = 0.65 * seg;
+        const peak = vRead2 + (D / TRAVEL_SECONDS - vRead2) * (Math.PI / 2);
+        v = vRead2 + (peak - vRead2) * Math.sin(Math.PI * Math.min(1, u));
+      }
+      y = Math.min(maxY(), y + v * dt);
+      window.scrollTo({ top: y, behavior: 'instant' });
+      raf = requestAnimationFrame(step);
+    };
+
+    raf = requestAnimationFrame(step);
+    window.addEventListener('wheel', hold, { passive: true });
+    window.addEventListener('touchstart', hold, { passive: true });
+    window.addEventListener('touchmove', hold, { passive: true });
+    window.addEventListener('mousedown', hold);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('wheel', hold);
+      window.removeEventListener('touchstart', hold);
+      window.removeEventListener('touchmove', hold);
+      window.removeEventListener('mousedown', hold);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [ready, autoplay, seg, N, chapters]);
 
   const goTo = useMemo(
     () => (i) => window.scrollTo({ top: Math.round((i + 0.25) * seg), behavior: 'smooth' }),

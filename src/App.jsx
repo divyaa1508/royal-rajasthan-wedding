@@ -14,6 +14,16 @@ export default function App() {
   const { t, lang } = useLang();
   const [opened, setOpened] = useState(false);
   const [toast, setToast] = useState('');
+  // auto-play (reference jaisa apne aap chalne wala scroll)
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [auto, setAuto] = useState(data.autoPlay !== false && !reduceMotion);
+  const toggleAuto = () => {
+    if (!auto) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= max - 4) window.scrollTo({ top: 0, behavior: 'instant' }); // khatam ho gaya tha to shuru se
+    }
+    setAuto((a) => !a);
+  };
   const [flash, setFlash] = useState(0);
   const firstLang = useRef(true);
 
@@ -83,11 +93,11 @@ export default function App() {
     <>
       <GlobalDefs />
       <Gate data={data} onOpen={handleOpen} />
-      {opened && <TopBar />}
+      {opened && <TopBar auto={auto} onToggleAuto={toggleAuto} labels={data.labels} />}
       <Petals active={opened} />
 
       <main>
-        <Journey chapters={chapters} ready={opened} />
+        <Journey chapters={chapters} ready={opened} autoplay={auto} onAutoEnd={() => setAuto(false)} />
       </main>
 
       <AnimatePresence>

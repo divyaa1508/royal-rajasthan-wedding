@@ -259,8 +259,14 @@ const weddingData = {
 
   calendarFileName: 'Tirth-weds-Krupali.ics',
 
+  // Site khulte hi scenes apne aap aage badhein (har scene ~7-10 sec).
+  // Band karna ho to false kar do.
+  autoPlay: true,
+
   // Buttons aur chhote labels
   labels: {
+    autoPause: { en: 'Pause auto-scroll', hi: 'ऑटो-स्क्रॉल रोकें', gu: 'ઓટો-સ્ક્રોલ રોકો' },
+    autoPlay: { en: 'Play: scroll by itself', hi: 'चलाएँ: अपने आप स्क्रॉल', gu: 'ચલાવો: આપમેળે સ્ક્રોલ' },
     weds: { en: 'weds', hi: 'संग', gu: 'સંગ' },
     scroll: { en: 'Scroll to explore', hi: 'आगे देखें', gu: 'આગળ જુઓ' },
     directions: { en: 'Get Directions', hi: 'रास्ता देखें', gu: 'રસ્તો જુઓ' },

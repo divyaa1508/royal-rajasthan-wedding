@@ -535,12 +535,32 @@ h1, h2, h3, p {
   z-index: 60;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   padding: calc(10px + var(--safe-t)) 12px 0;
   pointer-events: none;
 }
 .topbar > * {
   pointer-events: auto;
+}
+.round-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 169, 63, 0.8);
+  background: #fff3d4;
+  color: var(--maroon);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+.round-btn:active {
+  transform: scale(0.92);
+}
+.round-btn svg {
+  width: 18px;
+  height: 18px;
 }
 .lang-switch {
   display: flex;
