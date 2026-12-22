@@ -8,7 +8,6 @@ const LayerBody = memo(function LayerBody({ c }) {
         <c.Art />
       </div>
       {c.overlay && <div className="layer-overlay">{c.overlay}</div>}
-      {c.place}
     </>
   );
 });

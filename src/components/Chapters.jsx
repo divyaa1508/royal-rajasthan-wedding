@@ -6,42 +6,6 @@ import {
   HeroScene, NamesScene, MorChowkScene, PetScene, GhatScene, PatrikaGateScene, JalMahalScene, EVENT_SCENES,
 } from '../art/scenes';
 
-/* ---------- har scene kis jagah ka hai (Udaipur / Jaipur) ---------- */
-const CITY = {
-  udaipur: { en: 'Udaipur', hi: 'उदयपुर', gu: 'ઉદયપુર' },
-  jaipur: { en: 'Jaipur', hi: 'जयपुर', gu: 'જયપુર' },
-};
-const PLACES = {
-  hero: ['udaipur', { en: 'City Palace & Lake Pichola', hi: 'सिटी पैलेस व पिछोला झील', gu: 'સિટી પેલેસ અને પિછોલા તળાવ' }],
-  names: ['udaipur', { en: 'Jag Mandir', hi: 'जग मंदिर', gu: 'જગ મંદિર' }],
-  family: ['udaipur', { en: 'Mor Chowk, City Palace', hi: 'मोर चौक, सिटी पैलेस', gu: 'મોર ચોક, સિટી પેલેસ' }],
-  haldi: ['udaipur', { en: 'Bagore ki Haveli', hi: 'बागोर की हवेली', gu: 'બાગોર કી હવેલી' }],
-  mameru: ['jaipur', { en: 'Hawa Mahal', hi: 'हवा महल', gu: 'હવા મહેલ' }],
-  havan: ['jaipur', { en: 'Chandra Mahal', hi: 'चंद्र महल', gu: 'ચંદ્ર મહેલ' }],
-  bhojan: ['udaipur', { en: 'Lake Pichola', hi: 'पिछोला झील', gu: 'પિછોલા તળાવ' }],
-  jaan: ['jaipur', { en: 'Ganesh Pol, Amber Fort', hi: 'गणेश पोल, आमेर किला', gu: 'ગણેશ પોળ, આમેર કિલ્લો' }],
-  lagna: ['udaipur', { en: 'Jag Mandir', hi: 'जग मंदिर', gu: 'જગ મંદિર' }],
-  tahuko: ['jaipur', { en: 'Patrika Gate', hi: 'पत्रिका गेट', gu: 'પત્રિકા ગેટ' }],
-  pet: ['jaipur', { en: 'Pink City', hi: 'गुलाबी नगरी', gu: 'ગુલાબી નગરી' }],
-  countdown: ['jaipur', { en: 'Jal Mahal', hi: 'जल महल', gu: 'જળ મહેલ' }],
-  closing: ['udaipur', { en: 'Gangaur Ghat', hi: 'गणगौर घाट', gu: 'ગણગૌર ઘાટ' }],
-};
-
-function PlaceChip({ id }) {
-  const { t } = useLang();
-  const p = PLACES[id];
-  if (!p) return null;
-  const [city, name] = p;
-  return (
-    <div className="place-chip" aria-hidden="true">
-      <span>📍</span>
-      <b>{t(name)}</b>
-      <span>·</span>
-      <span className={`city-${city}`}>{t(CITY[city])}</span>
-    </div>
-  );
-}
-
 /* ---------- small helpers ---------- */
 const Ornament = ({ light }) => (
   <svg className={`ornament rv ${light ? 'light' : ''}`} viewBox="0 0 240 24" aria-hidden="true">
@@ -362,8 +326,5 @@ export function buildChapters(data, { onSave, onRsvp, onCalendar, onShare }) {
       Copy: (p) => <ClosingCopy data={data} onRsvp={onRsvp} onCalendar={onCalendar} onShare={onShare} {...p} />,
     },
   ];
-  return list.map((c, i) => {
-    const id = i >= 3 && i < 3 + data.events.length ? data.events[i - 3].scene : c.key;
-    return { ...c, place: <PlaceChip id={id} /> };
-  });
+  return list;
 }

@@ -605,7 +605,7 @@ h1, h2, h3, p {
 }
 .scroll-btn {
   margin-top: auto;
-  margin-bottom: 34px;
+  margin-bottom: 6px;
 }
 .bounce {
   display: inline-flex;
@@ -731,7 +731,6 @@ html[lang='gu'] .frame-label {
 }
 .blessing-banner {
   margin-top: auto;
-  margin-bottom: 30px;
   width: min(560px, 100%);
   padding: 14px 18px;
   border-radius: 10px;
@@ -1133,34 +1132,7 @@ html[lang='gu'] .cd-box span { font-family: 'Kumar One', serif; }
   50% { transform: translate(8px, -10px) rotate(5deg); }
 }
 
-/* ---------- place chip (Udaipur / Jaipur) ---------- */
-.place-chip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px 5px 9px;
-  border-radius: 999px;
-  background: rgba(30, 10, 24, 0.72);
-  border: 1px solid rgba(240, 200, 120, 0.55);
-  color: #fdf3e2;
-  font-family: var(--font-body, 'Rasa', serif);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-}
-.place-chip b {
-  font-weight: 600;
-  color: #f4c96b;
-}
-.place-chip .city-jaipur { color: #ff9fb6; }
-.place-chip .city-udaipur { color: #8fe3dc; }
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
