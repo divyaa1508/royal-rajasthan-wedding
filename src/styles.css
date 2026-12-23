@@ -295,6 +295,54 @@ h1, h2, h3, p {
   }
 }
 
+/* ---------- phone: poori screen par mahal ka darwaza ---------- */
+.pa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pa-wall {
+  position: absolute;
+  inset: 0;
+  background-color: #5a1226;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f3d58c' stroke-opacity='0.45' stroke-width='1.4'%3E%3Ccircle cx='28' cy='28' r='13'/%3E%3Cpath d='M28 0 L56 28 L28 56 L0 28Z'/%3E%3Cpath d='M28 15 C33 22 33 34 28 41 C23 34 23 22 28 15Z M15 28 C22 23 34 23 41 28 C34 33 22 33 15 28Z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #7a1a30, #4a0c19);
+  background-size: 40px 40px, 100% 100%;
+  background-position: center top;
+  -webkit-mask: var(--wall) 0 0 / 100% 100% no-repeat;
+  mask: var(--wall) 0 0 / 100% 100% no-repeat;
+}
+.pa-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.pa-strand {
+  position: absolute;
+  top: 17%;
+  width: 22px;
+  height: 50%;
+  overflow: visible;
+}
+.pa-strand-left { left: calc(5% + 2px); }
+.pa-strand-right { right: calc(5% + 2px); }
+.pa-lamp {
+  position: absolute;
+  bottom: -2px;
+  width: 46px;
+  height: 132px;
+  overflow: visible;
+}
+.pa-lamp-left { left: calc(5% - 4px); }
+.pa-lamp-right { right: calc(5% - 4px); }
+@media (min-aspect-ratio: 9/10) {
+  .pa { display: none; }
+}
+
 /* latakti laaltein */
 .hl {
   position: absolute;
@@ -1578,6 +1626,11 @@ html[lang='gu'] .cd-box span { font-family: 'Kumar One', serif; }
 /* =====================================================================
    RESPONSIVE
    ===================================================================== */
+/* phone: text darwaze ke khambon (maala) ke andar rahe */
+@media (max-aspect-ratio: 9/10) {
+  .copy { padding-left: max(22px, 9.5vw); padding-right: max(22px, 9.5vw); }
+}
+
 @media (max-width: 360px) {
   body { font-size: 17px; }
   .copy { padding-left: 14px; padding-right: 14px; }
@@ -1594,6 +1647,39 @@ html[lang='gu'] .cd-box span { font-family: 'Kumar One', serif; }
   .copy-names { padding-top: calc(80px + var(--safe-t)); }
   .event-time { font-size: clamp(2.8rem, 12vw, 4rem); }
   .letter-body { font-size: 1.04rem; line-height: 1.6; }
+  /* family: dono card + aashirvad ek screen me */
+  .family-cards { gap: 10px; }
+  .frame-card { padding: 12px 14px; }
+  .frame-card h3 { font-size: clamp(1.6rem, 8vw, 2.2rem); }
+  .frame-card p { font-size: 0.98rem; line-height: 1.35; }
+  .blessing-banner { padding: 10px 14px; font-size: 0.95rem; line-height: 1.4; }
+  /* tahuko: patra poora dikhe */
+  .letter { padding: 18px 16px 16px; }
+  .letter-title { font-size: 1.55rem; }
+  .letter-body { font-size: 0.98rem; line-height: 1.55; }
+  .nimantrak { margin-top: 10px; padding-top: 8px; }
+}
+
+/* bahut chhote phone (iPhone SE 1st gen, purane Android) */
+@media (max-height: 600px) {
+  .copy { padding-top: calc(68px + var(--safe-t)); padding-bottom: calc(14px + var(--safe-b)); }
+  .frame-label { font-size: 0.72rem; }
+  html[lang='hi'] .frame-label,
+  html[lang='gu'] .frame-label { font-size: 0.85rem; }
+  .frame-card { padding: 8px 12px; }
+  .frame-card h3 { font-size: 1.5rem; }
+  .frame-card p { font-size: 0.86rem; line-height: 1.3; }
+  .blessing-banner { padding: 8px 12px; font-size: 0.84rem; line-height: 1.35; }
+  .letter { padding: 14px 14px 12px; box-shadow: 0 0 0 4px #fbf0d8, 0 0 0 6px var(--gold), 0 16px 40px rgba(0, 0, 0, 0.45); }
+  .letter-title { font-size: 1.35rem; }
+  .letter-body { font-size: 0.88rem; line-height: 1.5; }
+  .letter-sign { margin-top: 6px; font-size: 0.95rem; }
+  .nimantrak span { font-size: 0.8rem; }
+  .nimantrak p { font-size: 0.9rem; }
+  .event-time { font-size: 2.6rem; }
+  .event-title { font-size: 1.7rem; }
+  .cd-title { font-size: 1.8rem; }
+  .closing-actions { margin-top: 12px; gap: 8px; }
 }
 
 @media (min-width: 700px) {
@@ -1613,6 +1699,98 @@ html[lang='gu'] .cd-box span { font-family: 'Kumar One', serif; }
     width: min(900px, 80%);
   }
   .frame-card { flex: 1; }
+}
+
+/* ---------- phone landscape (aadha ghuma ke): chaudai zyada, uchai bahut kam ----------
+   yahan font chaudai (vw) se nahi, uchai (vh) se chhote kiye hain taaki sab ek screen me aaye */
+@media (orientation: landscape) and (max-height: 520px) {
+  .copy,
+  .copy-names,
+  .copy-pet,
+  .copy-countdown,
+  .copy-closing,
+  .copy[class*='copy-ev'] {
+    padding: calc(62px + var(--safe-t)) max(24px, env(safe-area-inset-right)) calc(8px + var(--safe-b));
+  }
+  .block { width: min(620px, 100%); }
+  .scrim::before { inset: -18px -24px; }
+
+  /* gate */
+  .seal { width: 84px; height: 84px; font-size: 1.7rem; }
+  .seal i { font-size: 1.1rem; }
+  .gate-text { margin-top: 10px; font-size: 1.4rem; }
+  .gate-choose { margin-top: 8px; }
+  .gate-langs { margin-top: 8px; }
+  .gate-lang { min-height: 40px; padding: 4px 14px; }
+
+  /* hero */
+  .invocation { font-size: 0.85rem; }
+  .hero-title { margin-top: 4px; font-size: clamp(1.7rem, 12vh, 3rem); }
+  .hero-sub { font-size: 1rem; }
+  .hero-journey { margin-top: 4px; font-size: 0.82rem; }
+  .scroll-btn { min-height: 38px; }
+
+  /* names */
+  .couple-name { font-size: clamp(2.4rem, 19vh, 4.4rem); }
+  .weds { font-size: 1.15rem; }
+  .names-date { margin-top: 4px; font-size: 1rem; }
+
+  /* family: dono card baaju-baaju */
+  .family-cards { flex-direction: row; gap: 14px; width: min(780px, 96%); }
+  .frame-card { flex: 1; padding: 8px 12px; }
+  .frame-label { font-size: 0.7rem; }
+  html[lang='hi'] .frame-label,
+  html[lang='gu'] .frame-label { font-size: 0.82rem; }
+  .frame-card h3 { font-size: 1.5rem; }
+  .frame-card p { margin-top: 2px; font-size: 0.82rem; line-height: 1.3; }
+  .blessing-banner { width: min(780px, 100%); padding: 6px 14px; font-size: 0.82rem; line-height: 1.35; }
+
+  /* events */
+  .event-block { width: min(600px, 80vw); }
+  .event-time { font-size: clamp(2rem, 14vh, 3rem); }
+  .event-title { margin-top: 2px; font-size: clamp(1.3rem, 8vh, 1.9rem); }
+  .event-date { margin-top: 2px; font-size: 0.95rem; }
+  .event-note,
+  .event-venue { font-size: 0.88rem; }
+  .event-actions { margin-top: 8px; gap: 8px; }
+  .event-actions .pill-btn { min-height: 38px; padding: 4px 14px; font-size: 0.88rem; }
+
+  /* tahuko: chauda patra, kam uchai */
+  .copy-tahuko { justify-content: flex-start; }
+  .letter {
+    width: min(820px, 100%);
+    max-height: calc(100svh - 72px);
+    padding: 12px 24px 10px;
+    box-shadow: 0 0 0 4px #fbf0d8, 0 0 0 6px var(--gold), 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  .letter-title { font-size: 1.3rem; }
+  .letter-body { font-size: 0.86rem; line-height: 1.5; }
+  .letter-sign { margin-top: 4px; font-size: 0.9rem; }
+  .nimantrak { margin-top: 6px; padding-top: 6px; }
+  .nimantrak span { font-size: 0.78rem; }
+  .nimantrak p { margin-top: 2px; font-size: 0.86rem; }
+
+  /* pet */
+  .pet-block { width: min(600px, 70vw); }
+  .pet-title { font-size: 1.4rem; }
+  .pet-sub { margin-top: 2px; font-size: 1rem; }
+  .pet-body { margin-top: 4px; font-size: 0.88rem; line-height: 1.4; }
+
+  /* countdown */
+  .cd-title { font-size: clamp(1.4rem, 10vh, 2.2rem); }
+  .cd-grid { width: min(440px, 60vw); gap: 12px; margin: 4px auto 0; }
+  .cd-box { max-width: 78px; }
+  .cd-box span { font-size: 1.6rem; }
+  .cd-label { font-size: 0.82rem; }
+  .cd-when { margin-top: 6px; font-size: 0.92rem; }
+
+  /* closing */
+  .closing-msg { font-size: 0.95rem; line-height: 1.4; }
+  .closing-sign { font-size: 0.92rem; }
+  .closing-families { font-size: clamp(1.3rem, 9vh, 2rem); }
+  .closing-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; margin-top: 8px; gap: 8px; }
+  .closing-actions .pill-btn { min-height: 38px; padding: 4px 16px; font-size: 0.9rem; }
+  .extra-links { margin-top: 6px; }
 }
 
 /* =====================================================================

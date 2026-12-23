@@ -16,13 +16,22 @@ import archLake from '../assets/photos/arch-lake-palace.jpg';
 import archLakeTiny from '../assets/photos/arch-lake-palace-tiny.jpg';
 import hawaMahal from '../assets/photos/hawa-mahal.jpg';
 import hawaMahalTiny from '../assets/photos/hawa-mahal-tiny.jpg';
-import { Diya, MarigoldStrand, Toran, cuspedArchPath } from './kit';
+import { Deepstambh, Diya, MarigoldStrand, Toran, cuspedArchPath } from './kit';
 
 /* Desktop: photo ek nakkashidaar mehraab (arch) ke andar */
 const ARCH_D = cuspedArchPath(0, 0, 100, 100, 7, 0.22);
 const ARCH_OUT_D = cuspedArchPath(-1.6, -1.2, 103.2, 102.4, 7, 0.22);
 const ARCH_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${ARCH_D}' fill='#000'/></svg>`,
+)}")`;
+
+/* Phone: poori screen par mahal ka darwaza (reference jaisa).
+   viewBox 0..100 screen ko stretch karta hai: andar ki opening + bahar ki kinaar */
+const P_IN_D = cuspedArchPath(5, 3.4, 90, 98, 7, 0.2);
+const P_MID_D = cuspedArchPath(3, 2.3, 94, 99, 7, 0.2);
+const P_OUT_D = cuspedArchPath(0.8, 1.1, 98.4, 100, 7, 0.2);
+const P_WALL_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill-rule='evenodd' d='M0 0H100V100H0Z ${P_IN_D}' fill='#000'/></svg>`,
 )}")`;
 
 /* photo: src, chhota blur version, aspect ratio, horizontal focus (phone crop) */
@@ -327,6 +336,35 @@ function ArchBorder() {
   );
 }
 
+/** Phone ka darwaza: jaali wali deewar, nakkashidaar kinaar, khambon par
+ *  gende ki maala aur neeche pital ke deepstambh. Photo iske andar dikhti hai. */
+function PhoneArch() {
+  return (
+    <div className="pa" aria-hidden="true">
+      <div className="pa-wall" style={{ '--wall': P_WALL_MASK }} />
+      <svg className="pa-border" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d={`${P_OUT_D} ${P_IN_D}`} fillRule="evenodd" fill="#1f6b6b" />
+        <path d={`${P_MID_D} ${P_IN_D}`} fillRule="evenodd" fill="#f8ecd2" />
+        <path d={P_OUT_D} fill="none" stroke="#3b0d19" strokeWidth="5" vectorEffect="non-scaling-stroke" opacity="0.5" />
+        <path d={P_OUT_D} fill="none" stroke="#e9c46a" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d={P_MID_D} fill="none" stroke="#d9a93f" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <path d={P_IN_D} fill="none" stroke="#b07d1f" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+        <path d={P_IN_D} fill="none" stroke="#f6dc95" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {['left', 'right'].map((side) => (
+        <svg key={side} className={`pa-strand pa-strand-${side}`} viewBox="0 0 30 430" preserveAspectRatio="xMidYMin meet">
+          <MarigoldStrand x={15} y={0} len={380} r={8} delay={side === 'left' ? 0 : 0.7} />
+        </svg>
+      ))}
+      {['left', 'right'].map((side, i) => (
+        <svg key={side} className={`pa-lamp pa-lamp-${side}`} viewBox="-30 -168 60 176">
+          <Deepstambh x={0} y={0} s={1} delay={i * 0.5} />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 /* ---------------- main ---------------- */
 
 /**
@@ -352,6 +390,7 @@ export function PhotoScene({ photo, mood = 'day', shade = 'dark', fx = [], kb = 
         <ArchBorder />
       </div>
       <div className={`ph-shade ph-shade-${shade}`} />
+      <PhoneArch />
     </div>
   );
 }
