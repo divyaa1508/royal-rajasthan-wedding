@@ -182,38 +182,448 @@ h1, h2, h3, p {
 .layer-art,
 .layer-overlay {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: min(100%, 112svh);
-  translate: -50% 0;
+  inset: 0;
 }
 .layer-overlay {
   z-index: 2;
   pointer-events: none;
 }
-.art {
+
+/* =====================================================================
+   PHOTO SCENES (asli photos + effects)
+   ===================================================================== */
+.ph {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* desktop par photo ke peeche usi photo ka blur */
+.ph-backdrop {
+  position: absolute;
+  inset: -80px;
+  background-size: cover;
+  background-position: center;
+}
+.ph-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 30%, rgba(10, 4, 14, 0.55) 100%);
+}
+/* phone: photo poori screen cover kare; coordinates photo ke % me */
+.ph-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: max(100%, calc(100vw / var(--ar)));
+  aspect-ratio: var(--ar);
+  transform: translate(calc(-1 * var(--fx)), -50%);
+}
+.ph-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* phone par sirf photo; mehraab, jaali, laaltein sirf badi screen par */
+.ph-side,
+.ph-border,
+.ph-strand {
+  display: none;
+}
+
+@media (min-aspect-ratio: 9/10) {
+  /* photo bilkul beech me, mehraab ke andar */
+  .ph-frame {
+    top: calc(50% + 14px);
+    left: 50%;
+    height: calc(100% - 64px);
+    /* mehraab har scene me ek jaisi chaudi: chaudai = uchai x 1.35
+       (aur chaudi chahiye to 1.35 badhao; photo apne aap fit ho jaati hai) */
+    aspect-ratio: 1.35;
+    max-width: 88vw;
+    transform: translate(-50%, -50%);
+  }
+  .ph-clip {
+    -webkit-mask: var(--arch) center / 100% 100% no-repeat;
+    mask: var(--arch) center / 100% 100% no-repeat;
+  }
+  .ph-border {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ph-strand {
+    display: block;
+    position: absolute;
+    top: 21%;
+    width: 30px;
+    height: 62%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ph-strand-left { left: -40px; }
+  .ph-strand-right { right: -40px; }
+
+  /* dono taraf: mahal ki deewar jaisa */
+  .ph-side {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 34% 60% at 50% 52%, rgba(10, 2, 8, 0.55), transparent 70%),
+      linear-gradient(90deg, rgba(74, 12, 32, 0.72) 0%, rgba(74, 12, 32, 0.38) 30%, rgba(74, 12, 32, 0.1) 45%, rgba(74, 12, 32, 0.1) 55%, rgba(74, 12, 32, 0.38) 70%, rgba(74, 12, 32, 0.72) 100%);
+  }
+  .ph-jaali {
+    position: absolute;
+    inset: 0;
+    opacity: 0.32;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f3d58c' stroke-width='1.2'%3E%3Ccircle cx='28' cy='28' r='13'/%3E%3Cpath d='M28 0 L56 28 L28 56 L0 28Z'/%3E%3Cpath d='M28 15 C33 22 33 34 28 41 C23 34 23 22 28 15Z M15 28 C22 23 34 23 41 28 C34 33 22 33 15 28Z'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='56' cy='0' r='6'/%3E%3Ccircle cx='0' cy='56' r='6'/%3E%3Ccircle cx='56' cy='56' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 56px 56px;
+    background-position: center;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 22%, transparent 40%, transparent 60%, #000 78%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 22%, transparent 40%, transparent 60%, #000 78%, #000 100%);
+  }
+  .ph-shade-dark,
+  .ph-shade-light {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* latakti laaltein */
+.hl {
+  position: absolute;
+  top: 0;
+  width: 66px;
+  margin-left: -33px;
+  transform-origin: 50% 0;
+}
+.hl-string {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 44px;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(243, 213, 140, 0.2), #c9973a);
+}
+.hl-lamp {
+  position: absolute;
+  left: 0;
+  bottom: -40px;
+  width: 66px;
+  height: auto;
+  overflow: visible;
+}
+.anim-swing { animation: swing 4.2s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.ph-move {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 55%;
+}
+.ph-img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
 }
-/* wide screens: illustration ke kinaare soft blend + jaali pattern */
-@media (min-aspect-ratio: 112/100) {
-  .layer-art,
-  .layer-overlay {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-  }
-  .layer::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0.18;
-    background-image:
-      radial-gradient(circle at 50% 50%, transparent 10px, rgba(255, 230, 170, 0.6) 11px, transparent 12px),
-      radial-gradient(circle at 50% 50%, rgba(255, 230, 170, 0.7) 2px, transparent 3px);
-    background-size: 44px 44px, 22px 22px;
-  }
+.ph-wash,
+.ph-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ph-shade-dark {
+  background:
+    linear-gradient(180deg, rgba(14, 6, 20, 0.66) 0%, rgba(14, 6, 20, 0.38) 30%, rgba(14, 6, 20, 0) 56%),
+    linear-gradient(0deg, rgba(14, 6, 20, 0.5) 0%, rgba(14, 6, 20, 0) 28%);
+}
+.ph-shade-light {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 236, 0.78) 0%, rgba(255, 248, 236, 0.45) 32%, rgba(255, 248, 236, 0) 58%),
+    linear-gradient(0deg, rgba(20, 10, 10, 0.35) 0%, rgba(20, 10, 10, 0) 25%);
+}
+.anim-kb-in {
+  animation: kb 26s ease-in-out infinite alternate;
+}
+@keyframes kb {
+  from { transform: scale(1.02) translate(0, 0); }
+  to { transform: scale(1.1) translate(-1.4%, -1.2%); }
+}
+
+/* ---------- effects ---------- */
+.fx-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.fx-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.fx-item svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* paani par chamak */
+.fx-shimmer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 82%, transparent);
+}
+.fx-shimmer span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -120px;
+  right: -120px;
+}
+.anim-shimmer-a {
+  background: radial-gradient(ellipse 15px 1.5px at 50% 50%, rgba(255, 242, 210, 0.95), transparent 70%) 0 0 / 60px 9px;
+  animation: glint-a 3.4s linear infinite, glint-o 1.9s ease-in-out infinite alternate;
+}
+.anim-shimmer-b {
+  background: radial-gradient(ellipse 24px 2px at 50% 50%, rgba(255, 226, 170, 0.8), transparent 70%) 20px 4px / 120px 15px;
+  animation: glint-b 6s linear infinite, glint-o 2.7s ease-in-out infinite alternate-reverse;
+}
+@keyframes glint-a { to { transform: translateX(60px); } }
+@keyframes glint-b { to { transform: translateX(-120px); } }
+@keyframes glint-o { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* sooraj ki roshni */
+.fx-sun {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.fx-sun-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--c), 0.7) 0%, rgba(var(--c), 0.32) 16%, rgba(var(--c), 0.08) 42%, transparent 68%);
+}
+.fx-sun-rays {
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--c), 0.14) 0deg 3deg, transparent 3deg 13deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+}
+.anim-pulse { animation: pulse 4.5s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 0.65; } to { opacity: 1; } }
+.anim-rays { animation: rays 70s linear infinite; }
+@keyframes rays { to { transform: rotate(360deg); } }
+
+/* udte panchhi */
+.fx-birds {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.fx-bird {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.fx-bird svg {
+  display: block;
+  overflow: visible;
+}
+.anim-fly { animation: fly linear infinite; }
+@keyframes fly {
+  0% { transform: translate(-12%, 0); }
+  35% { transform: translate(28%, -14px); }
+  70% { transform: translate(70%, 8px); }
+  100% { transform: translate(112%, -6px); }
+}
+.anim-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: flap 0.45s ease-in-out infinite alternate;
+}
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-0.5); } }
+
+/* chamakte kan */
+.fx-sparkle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--c) 35%, transparent 70%);
+  box-shadow: 0 0 8px 2px rgba(255, 220, 150, 0.45);
+}
+.anim-sparkle { animation: sparkle 3.6s ease-in-out infinite; }
+@keyframes sparkle {
+  0%, 100% { opacity: 0; translate: 0 6px; }
+  50% { opacity: 1; translate: 0 -6px; }
+}
+.fx-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8e0;
+  box-shadow: 0 0 4px rgba(255, 248, 224, 0.8);
+}
+
+/* aasmani laaltein */
+.fx-lantern {
+  position: absolute;
+  width: 13px;
+  height: 17px;
+  border-radius: 40% 40% 28% 28%;
+  background: radial-gradient(circle at 50% 72%, #fff3b8 0%, #ffb347 42%, #e8572b 85%);
+  box-shadow: 0 0 16px 5px rgba(255, 168, 70, 0.5);
+}
+.anim-rise { animation: rise linear infinite; }
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(var(--s, 1)); opacity: 0; }
+  8% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { transform: translate(var(--dx, 0), -72vh) scale(calc(var(--s, 1) * 0.5)); opacity: 0; }
+}
+
+/* raat me khidkiyon ki roshni */
+.fx-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 196, 96, 0.6), rgba(255, 150, 60, 0.22) 45%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.anim-flicker { animation: flicker 2.6s ease-in-out infinite alternate; }
+@keyframes flicker { 0% { opacity: 0.7; } 40% { opacity: 1; } 60% { opacity: 0.85; } 100% { opacity: 1; } }
+
+.fx-diya-glow {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  width: 320%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 90, 0.55), transparent 62%);
+  mix-blend-mode: screen;
+}
+
+/* toran + ladiyan */
+.fx-garlands {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* aatishbaazi: rocket → dhamaka → glow → girti chingaariyan (3.6s ka chakra) */
+.fw {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fw-rocket {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 46px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffbe8, var(--c) 40%, transparent);
+  box-shadow: 0 0 8px 2px var(--c);
+  opacity: 0;
+}
+.anim-fw-rocket { animation: fw-rocket 3.6s ease-out infinite; animation-delay: var(--d); }
+@keyframes fw-rocket {
+  0% { transform: translateY(260px); opacity: 0; }
+  4% { opacity: 1; }
+  26% { transform: translateY(0); opacity: 1; }
+  29%, 100% { transform: translateY(0); opacity: 0; }
+}
+.fw-glow {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c) 0%, transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.anim-fw-glow { animation: fw-glow 3.6s ease-out infinite; animation-delay: var(--d); }
+@keyframes fw-glow {
+  0%, 27% { opacity: 0; }
+  33% { opacity: 0.55; }
+  70%, 100% { opacity: 0; }
+}
+.fw-spin {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.fw-burst {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px var(--c));
+}
+.fw-inner {
+  inset: 22%;
+}
+.anim-fw-burst { animation: fw-burst 3.6s cubic-bezier(0.15, 0.7, 0.3, 1) infinite; animation-delay: var(--d); }
+.anim-fw-burst2 { animation: fw-burst 3.6s cubic-bezier(0.15, 0.7, 0.3, 1) infinite; animation-delay: calc(var(--d) + 0.12s); }
+@keyframes fw-burst {
+  0%, 27% { transform: scale(0.08); opacity: 0; }
+  30% { opacity: 1; }
+  58% { transform: scale(1) translateY(0); opacity: 1; }
+  88% { transform: scale(1.1) translateY(14px); opacity: 0; }
+  100% { transform: scale(1.1) translateY(14px); opacity: 0; }
+}
+
+/* dhundh */
+.fx-mist {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(var(--c), 0.34), transparent 62%),
+    radial-gradient(ellipse at 72% 60%, rgba(var(--c), 0.26), transparent 60%);
+}
+.anim-mist { animation: mist 20s ease-in-out infinite alternate; }
+@keyframes mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
+
+/* sunehri roshni ki patti */
+.fx-sweep {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent 10%, rgba(255, 238, 205, 0.34) 50%, transparent 90%);
+  mix-blend-mode: screen;
+}
+.anim-sweep { animation: sweep 9s ease-in-out infinite; }
+@keyframes sweep {
+  0% { transform: translateX(-130%) skewX(-12deg); }
+  55%, 100% { transform: translateX(300%) skewX(-12deg); }
 }
 
 /* ---------- text layer ---------- */
@@ -1203,4 +1613,125 @@ html[lang='gu'] .cd-box span { font-family: 'Kumar One', serif; }
     width: min(900px, 80%);
   }
   .frame-card { flex: 1; }
+}
+
+/* =====================================================================
+   3rd party extras: Live, Album, Shagun (UPI QR)
+   ===================================================================== */
+.live-btn {
+  background: linear-gradient(180deg, #e53935, #a3121a);
+  border-color: #ffc2c2;
+}
+.live-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7);
+  animation: live 1.6s ease-out infinite;
+}
+.live-btn .live-dot { background: #fff; }
+@keyframes live {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7); }
+  100% { box-shadow: 0 0 0 10px rgba(255, 77, 77, 0); }
+}
+.extra-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 220, 149, 0.7);
+  background: rgba(40, 14, 34, 0.6);
+  color: var(--gold-light);
+  font-family: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 6, 16, 0.72);
+}
+.modal-card {
+  position: relative;
+  width: min(360px, 100%);
+  padding: 26px 22px 22px;
+  border-radius: 20px;
+  text-align: center;
+  color: var(--maroon);
+  background: linear-gradient(180deg, #fffaf0, #f6e6c8);
+  border: 2px solid var(--gold);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 6px rgba(217, 169, 63, 0.18);
+}
+.modal-x {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--maroon);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.modal-title {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 1.6rem;
+}
+.modal-note {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.qr-box {
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fffaf0;
+  border: 1.5px solid var(--gold);
+}
+.qr-box img {
+  width: 100%;
+  height: 100%;
+}
+.qr-wait {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  border-top-color: transparent;
+  animation: rays 0.9s linear infinite;
+}
+.upi-id {
+  margin: 10px 0 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
 }

@@ -259,12 +259,37 @@ const weddingData = {
 
   calendarFileName: 'Tirth-weds-Krupali.ics',
 
+  // ---- Extra (3rd party) links: khaali '' rakhoge to button nahi dikhega ----
+  extras: {
+    // YouTube Live ka link (Shubh Lagna aur aakhri page par "Watch Live" button)
+    liveStreamUrl: '',
+    // Google Photos / Drive album ka link
+    photoAlbumUrl: '',
+    // Shagun: UPI ID daaloge to QR code ke saath "Shagun" button aayega
+    shagun: {
+      upiId: '', // e.g. 'patelfamily@okicici'
+      payeeName: 'Patel Family',
+      note: 'Shagun - Tirth weds Krupali',
+    },
+  },
+
   // Site khulte hi scenes apne aap aage badhein (har scene ~7-10 sec).
   // Band karna ho to false kar do.
   autoPlay: true,
 
   // Buttons aur chhote labels
   labels: {
+    watchLive: { en: 'Watch Live', hi: 'लाइव देखें', gu: 'લાઇવ જુઓ' },
+    photoAlbum: { en: 'Photo Album', hi: 'फोटो एल्बम', gu: 'ફોટો આલ્બમ' },
+    shagun: { en: 'Send Shagun', hi: 'शगुन भेजें', gu: 'શગુન મોકલો' },
+    shagunNote: {
+      en: 'Your blessings are our greatest gift. Scan with any UPI app.',
+      hi: 'आपका आशीर्वाद ही हमारा सबसे बड़ा उपहार है। किसी भी UPI ऐप से स्कैन करें।',
+      gu: 'આપના આશીર્વાદ જ અમારી સૌથી મોટી ભેટ છે. કોઈપણ UPI એપથી સ્કેન કરો.',
+    },
+    payUpi: { en: 'Open UPI App', hi: 'UPI ऐप खोलें', gu: 'UPI એપ ખોલો' },
+    copyUpi: { en: 'Copy UPI ID', hi: 'UPI ID कॉपी करें', gu: 'UPI ID કૉપિ કરો' },
+    upiCopied: { en: 'Copied!', hi: 'कॉपी हो गया!', gu: 'કૉપિ થઈ ગયું!' },
     autoPause: { en: 'Pause auto-scroll', hi: 'ऑटो-स्क्रॉल रोकें', gu: 'ઓટો-સ્ક્રોલ રોકો' },
     autoPlay: { en: 'Play: scroll by itself', hi: 'चलाएँ: अपने आप स्क्रॉल', gu: 'ચલાવો: આપમેળે સ્ક્રોલ' },
     weds: { en: 'weds', hi: 'संग', gu: 'સંગ' },

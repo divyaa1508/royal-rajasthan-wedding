@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import data from './data/weddingData';
 import { useLang } from './i18n';
-import { downloadICS } from './utils/calendar';
+import { downloadICS, googleCalendarUrl, isApple } from './utils/calendar';
 import { GlobalDefs } from './art/kit';
 import Gate from './components/Gate';
 import TopBar from './components/TopBar';
@@ -61,6 +61,11 @@ export default function App() {
       showToast(t(data.labels.calendarSaved));
     },
     onSave: (ev) => {
+      // Android / computer: seedha Google Calendar; iPhone: .ics file
+      if (!isApple()) {
+        window.open(googleCalendarUrl(translateEvent(ev), couple), '_blank', 'noopener');
+        return;
+      }
       downloadICS([translateEvent(ev)], couple, `${t(ev.title).replace(/[\\/:*?"<>|\s]+/g, '-')}.ics`);
       showToast(t(data.labels.calendarSaved));
     },

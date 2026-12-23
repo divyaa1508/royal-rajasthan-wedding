@@ -17,6 +17,24 @@ function icsStamp(d) {
 const esc = (s = '') =>
   String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
 
+/** Google Calendar (3rd party) ka "event banao" link: ek tap me calendar me jud jata hai */
+export function googleCalendarUrl(ev, coupleLabel) {
+  const start = new Date(`${ev.date}T${ev.time || '09:00'}:00+05:30`);
+  const end = new Date(start.getTime() + (ev.durationMinutes || 120) * 60000);
+  const p = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${ev.title} · ${coupleLabel}`,
+    dates: `${icsStamp(start)}/${icsStamp(end)}`,
+    location: ev.venue || '',
+    details: [ev.note, ev.mapUrl].filter(Boolean).join('\n'),
+    ctz: 'Asia/Kolkata',
+  });
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+}
+
+/** iPhone/iPad par .ics behtar khulta hai, baaki jagah Google Calendar */
+export const isApple = () => /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+
 /** events: [{ title, venue, note, mapUrl, date, time, durationMinutes }] (already translated strings) */
 export function downloadICS(events, coupleLabel, fileName = 'wedding.ics') {
   const vevents = events.map((ev, i) => {

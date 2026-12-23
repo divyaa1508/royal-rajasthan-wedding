@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLang } from '../i18n';
-import { ArchFrame, SideGarlands, Curtains, Icon } from './ui';
+import { Curtains, Icon } from './ui';
+import ShagunModal from './ShagunModal';
+import { namesBurst, petalShower, fireworks, loveBurst } from '../utils/celebrate';
 import {
-  HeroScene, NamesScene, MorChowkScene, PetScene, GhatScene, PatrikaGateScene, JalMahalScene, EVENT_SCENES,
-} from '../art/scenes';
+  HeroPhoto, NamesPhoto, FamilyPhoto, EVENT_PHOTOS, TahukoPhoto, PetPhoto, CountdownPhoto, ClosingPhoto,
+} from '../art/photoScenes';
 
 /* ---------- small helpers ---------- */
 const Ornament = ({ light }) => (
@@ -82,6 +84,15 @@ function HeroCopy({ data, next }) {
   );
 }
 
+/** Chapter saamne aane par ek baar celebration chalao */
+function useCelebrate(on, fn, delay = 0) {
+  useEffect(() => {
+    if (!on) return undefined;
+    const id = setTimeout(fn, delay);
+    return () => clearTimeout(id);
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 function NamesCopy({ data, on }) {
   const { t, longDate } = useLang();
   const groom = t(data.groom.name);
@@ -89,6 +100,15 @@ function NamesCopy({ data, on }) {
   const gDelay = 350;
   const wDelay = gDelay + groom.length * 120 + 200;
   const bDelay = wDelay + 400;
+  // naam type ho jaane ke baad phool + sunehri confetti
+  useCelebrate(
+    on,
+    () => {
+      namesBurst();
+      petalShower(2200);
+    },
+    bDelay + bride.length * 120 + 250,
+  );
   return (
     <div className="block scrim names-block">
       <Gold className="couple-name">
@@ -126,9 +146,19 @@ function FamilyCopy({ data }) {
   );
 }
 
-function EventCopy({ ev, labels, onSave }) {
+function EventCopy({ ev, labels, onSave, on, extras }) {
   const { t, longDate, timeParts } = useLang();
   const tp = timeParts(ev.time);
+  // Jaan par aatishbaazi, Lagna par phoolon ki varsha
+  useCelebrate(
+    on,
+    () => {
+      if (ev.scene === 'jaan') fireworks(5);
+      else if (ev.highlight) petalShower(3200);
+    },
+    700,
+  );
+  const live = ev.highlight && extras?.liveStreamUrl;
   return (
     <div className="block scrim event-block">
       {ev.highlight && <span className="tag rv">✦ {t(labels.theWedding)} ✦</span>}
@@ -152,6 +182,11 @@ function EventCopy({ ev, labels, onSave }) {
         <button type="button" className="pill-btn ghost" onClick={() => onSave(ev)}>
           {Icon.calendar} {t(labels.saveDate)}
         </button>
+        {live && (
+          <a className="pill-btn live-btn" href={extras.liveStreamUrl} target="_blank" rel="noopener noreferrer">
+            <span className="live-dot" /> {t(labels.watchLive)}
+          </a>
+        )}
       </div>
     </div>
   );
@@ -206,8 +241,9 @@ function calc(target) {
   };
 }
 
-function CountdownCopy({ data }) {
+function CountdownCopy({ data, on }) {
   const { t, num, at, longDate, timeText } = useLang();
+  useCelebrate(on, () => fireworks(3), 900);
   const target = at(data.wedding.date, data.wedding.time).getTime();
   const [c, setC] = useState(() => calc(target));
   useEffect(() => {
@@ -253,8 +289,11 @@ function CountdownCopy({ data }) {
   );
 }
 
-function ClosingCopy({ data, onRsvp, onCalendar, onShare }) {
+function ClosingCopy({ data, onRsvp, onCalendar, onShare, on }) {
   const { t } = useLang();
+  const [shagunOpen, setShagunOpen] = useState(false);
+  const ex = data.extras || {};
+  useCelebrate(on, () => petalShower(2600), 900);
   return (
     <div className="block scrim closing-block">
       <p className="closing-msg rv">{t(data.closing.message)}</p>
@@ -262,7 +301,14 @@ function ClosingCopy({ data, onRsvp, onCalendar, onShare }) {
       <p className="closing-sign rv">{t(data.closing.signOff)}</p>
       <Gold className="closing-families rv">{t(data.closing.families)}</Gold>
       <div className="closing-actions rv">
-        <button type="button" className="pill-btn whatsapp" onClick={onRsvp}>
+        <button
+          type="button"
+          className="pill-btn whatsapp"
+          onClick={() => {
+            loveBurst();
+            onRsvp();
+          }}
+        >
           {Icon.whatsapp} {t(data.labels.rsvp)}
         </button>
         <button type="button" className="pill-btn gold-btn" onClick={onCalendar}>
@@ -272,59 +318,67 @@ function ClosingCopy({ data, onRsvp, onCalendar, onShare }) {
           {Icon.share} {t(data.labels.share)}
         </button>
       </div>
+      {(ex.liveStreamUrl || ex.photoAlbumUrl || ex.shagun?.upiId) && (
+        <div className="extra-links rv">
+          {ex.liveStreamUrl && (
+            <a className="chip-btn" href={ex.liveStreamUrl} target="_blank" rel="noopener noreferrer">
+              <span className="live-dot" /> {t(data.labels.watchLive)}
+            </a>
+          )}
+          {ex.photoAlbumUrl && (
+            <a className="chip-btn" href={ex.photoAlbumUrl} target="_blank" rel="noopener noreferrer">
+              📷 {t(data.labels.photoAlbum)}
+            </a>
+          )}
+          {ex.shagun?.upiId && (
+            <button type="button" className="chip-btn" onClick={() => setShagunOpen(true)}>
+              🪔 {t(data.labels.shagun)}
+            </button>
+          )}
+        </div>
+      )}
+      {shagunOpen && <ShagunModal data={data} onClose={() => setShagunOpen(false)} />}
     </div>
   );
 }
 
-/* ================= CHAPTER LIST ================= */
+/* ================= CHAPTER LIST =================
+   Asli photos (Udaipur + Jaipur) par animated scenes.
+   origin = camera kis jagah zoom karke agle scene me jata hai. */
 const EVENT_META = {
-  haldi: { bg: '#f0b93a', tone: 'light', origin: '50% 70%' },
-  mameru: { bg: '#f4c7b8', tone: 'light', origin: '50% 70%' },
-  havan: { bg: '#f8e7c6', tone: 'light', origin: '50% 66%' },
-  bhojan: { bg: '#1a1840', tone: 'dark', origin: '50% 52%' },
-  jaan: { bg: '#3a1c4a', tone: 'dark', origin: '50% 68%' },
-  lagna: { bg: '#ffe6d2', tone: 'light', origin: '50% 80%' },
+  haldi: { bg: '#e9d6b8', tone: 'light', origin: '68% 40%' },
+  mameru: { bg: '#e8d8d0', tone: 'light', origin: '50% 70%' },
+  havan: { bg: '#5a2a3a', tone: 'dark', origin: '50% 58%' },
+  bhojan: { bg: '#0d1030', tone: 'dark', origin: '50% 64%' },
+  jaan: { bg: '#3a1c2a', tone: 'dark', origin: '50% 58%' },
+  lagna: { bg: '#c98a6a', tone: 'dark', origin: '62% 55%' },
 };
 
 export function buildChapters(data, { onSave, onRsvp, onCalendar, onShare }) {
-  const list = [
-    { key: 'hero', Art: HeroScene, bg: '#7a3a6a', tone: 'dark', origin: '50% 66%', Copy: (p) => <HeroCopy data={data} {...p} /> },
-    {
-      key: 'names',
-      Art: NamesScene,
-      bg: '#1d5a5a',
-      tone: 'dark',
-      origin: '50% 64%',
-      overlay: (
-        <>
-          <ArchFrame />
-          <SideGarlands colors={['#fff8ec', '#f6efe0', '#c81d4e', '#fff8ec', '#e8345a']} />
-        </>
-      ),
-      Copy: (p) => <NamesCopy data={data} {...p} />,
-    },
-    { key: 'family', Art: MorChowkScene, bg: '#0f4f5e', tone: 'dark', origin: '50% 50%', overlay: <Curtains />, Copy: (p) => <FamilyCopy data={data} {...p} /> },
+  return [
+    { key: 'hero', Art: HeroPhoto, bg: '#c98a5a', tone: 'dark', origin: '50% 64%', Copy: (p) => <HeroCopy data={data} {...p} /> },
+    { key: 'names', Art: NamesPhoto, bg: '#b98a7a', tone: 'dark', origin: '58% 52%', Copy: (p) => <NamesCopy data={data} {...p} /> },
+    { key: 'family', Art: FamilyPhoto, bg: '#c9b48e', tone: 'dark', origin: '50% 55%', overlay: <Curtains />, Copy: (p) => <FamilyCopy data={data} {...p} /> },
     ...data.events.map((ev, i) => {
       const m = EVENT_META[ev.scene] || EVENT_META.haldi;
       return {
         key: `ev${i}`,
-        Art: EVENT_SCENES[ev.scene] || EVENT_SCENES.haldi,
+        Art: EVENT_PHOTOS[ev.scene] || EVENT_PHOTOS.haldi,
         bg: m.bg,
         tone: m.tone,
         origin: m.origin,
-        Copy: (p) => <EventCopy ev={ev} labels={data.labels} onSave={onSave} {...p} />,
+        Copy: (p) => <EventCopy ev={ev} labels={data.labels} extras={data.extras} onSave={onSave} {...p} />,
       };
     }),
-    { key: 'tahuko', Art: PatrikaGateScene, bg: '#f2a6b6', tone: 'light', origin: '50% 62%', Copy: (p) => <TahukoCopy data={data} {...p} /> },
-    { key: 'pet', Art: PetScene, bg: '#f2b8a6', tone: 'light', origin: '50% 72%', Copy: (p) => <PetCopy data={data} {...p} /> },
-    { key: 'countdown', Art: JalMahalScene, bg: '#0c0d2a', tone: 'dark', origin: '50% 76%', Copy: (p) => <CountdownCopy data={data} {...p} /> },
+    { key: 'tahuko', Art: TahukoPhoto, bg: '#e6ddd0', tone: 'light', origin: '34% 42%', Copy: (p) => <TahukoCopy data={data} {...p} /> },
+    { key: 'pet', Art: PetPhoto, bg: '#e8d8d0', tone: 'light', origin: '50% 66%', Copy: (p) => <PetCopy data={data} {...p} /> },
+    { key: 'countdown', Art: CountdownPhoto, bg: '#0d1030', tone: 'dark', origin: '50% 64%', Copy: (p) => <CountdownCopy data={data} {...p} /> },
     {
       key: 'closing',
-      Art: GhatScene,
-      bg: '#120f2b',
+      Art: ClosingPhoto,
+      bg: '#2a1530',
       tone: 'dark',
       Copy: (p) => <ClosingCopy data={data} onRsvp={onRsvp} onCalendar={onCalendar} onShare={onShare} {...p} />,
     },
   ];
-  return list;
 }
